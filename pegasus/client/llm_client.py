@@ -86,6 +86,7 @@ class LLMClient:
             kwargs['tool_choice'] = 'auto'
         try:
             if stream:
+                kwargs['stream_options'] = {'include_usage': True}
                 async for event in self._stream_response(client, kwargs):
                     yield event
             else:
@@ -114,6 +115,7 @@ class LLMClient:
         response: ChatCompletion = await client.chat.completions.create(**kwargs)
 
         usage = None
+        finish_reason = None
         tool_calls: Dict[str, Any] = {}
 
         async for chunk in response:
@@ -129,7 +131,6 @@ class LLMClient:
                 continue
             choice = chunk.choices[0]
             delta = choice.delta
-            finish_reason = None
             if choice.finish_reason:
                 finish_reason = choice.finish_reason
             text_delta = None
